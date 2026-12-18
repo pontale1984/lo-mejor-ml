@@ -10,6 +10,7 @@
       --azul: #133E7C;
       --azul-oscuro: #0C2852;
       --verde: #2E9E5B;
+      --rojo: #DC2626;
       --fondo: #F5F7FA;
       --blanco: #FFFFFF;
       --texto: #1E293B;
@@ -58,13 +59,144 @@
       margin-top: 4px;
     }
 
-    .badge-top {
+    .header-actions {
+      display: none;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    body.admin-mode .header-actions {
+      display: flex;
+    }
+
+    .btn-admin {
       background: var(--azul);
       color: var(--blanco);
-      padding: 8px 14px;
+      border: 2px solid var(--azul-oscuro);
+      padding: 10px 16px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn-admin:hover {
+      background: var(--azul-oscuro);
+    }
+
+    .btn-exit-admin {
+      background: var(--blanco);
+      color: var(--azul-oscuro);
+      border: 2px solid var(--azul-oscuro);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-download {
+      background: var(--verde);
+      color: var(--blanco);
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: #E2E8F0;
+      color: var(--texto);
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
       font-weight: 700;
+      cursor: pointer;
+    }
+
+    .admin-panel {
+      display: none;
+      background: var(--blanco);
+      border: 2px solid var(--azul);
+      border-radius: 16px;
+      padding: 20px;
+      margin: 20px auto;
+      box-shadow: 0 8px 24px rgba(19, 62, 124, 0.12);
+    }
+
+    body.admin-mode .admin-panel.open {
+      display: block;
+    }
+
+    .admin-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--borde);
+    }
+
+    .admin-header h2 {
+      color: var(--azul);
+      font-size: 1.25rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--azul-oscuro);
+    }
+
+    .form-group input,
+    .form-group select {
+      padding: 10px 12px;
+      border: 1.5px solid var(--borde);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: var(--azul);
+    }
+
+    .form-actions {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 8px;
     }
 
     .controls {
@@ -130,6 +262,7 @@
       display: flex;
       flex-direction: column;
       box-shadow: 0 4px 14px rgba(19, 62, 124, 0.06);
+      position: relative;
     }
 
     .card-img-wrap {
@@ -171,6 +304,25 @@
       font-weight: 800;
       padding: 4px 10px;
       border-radius: 999px;
+    }
+
+    .btn-delete-card {
+      display: none;
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: var(--rojo);
+      color: var(--blanco);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    body.admin-mode .btn-delete-card {
+      display: inline-block;
     }
 
     .card-body {
@@ -273,11 +425,91 @@
         <h1>Lo Mejor de Mercado Libre</h1>
         <p>Ofertas seleccionadas por rubro · Enlaces directos y códigos de búsqueda</p>
       </div>
-      <div class="badge-top">Actualizado diariamente</div>
+      <div class="header-actions" id="adminActions">
+        <button class="btn-admin" type="button" id="toggleAdmin">+ Agregar Producto</button>
+        <button class="btn-exit-admin" type="button" id="exitAdminBtn">Salir del modo admin</button>
+      </div>
     </div>
   </header>
 
   <main class="container">
+    <section class="admin-panel" id="adminPanel">
+      <div class="admin-header">
+        <h2>Agregar nueva oferta al catálogo</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-download" type="button" id="downloadJsonBtn">Descargar productos.json</button>
+          <button class="btn-secondary" type="button" id="resetLocalBtn">Recargar desde productos.json</button>
+        </div>
+      </div>
+
+      <form id="productForm">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="fTitle">Título del producto *</label>
+            <input id="fTitle" type="text" required placeholder="Ej: Planchita de Pelo Profesional Titanio" />
+          </div>
+
+          <div class="form-group">
+            <label for="fStore">Tienda oficial o vendedor</label>
+            <input id="fStore" type="text" placeholder="Ej: Tienda oficial" />
+          </div>
+
+          <div class="form-group">
+            <label for="fNicho">Nicho *</label>
+            <select id="fNicho">
+              <option value="Agro">Agro</option>
+              <option value="Jardinería">Jardinería</option>
+              <option value="Belleza">Belleza</option>
+              <option value="Hogar">Hogar</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="fPrice">Precio *</label>
+            <input id="fPrice" type="text" required placeholder="Ej: $85.999" />
+          </div>
+
+          <div class="form-group">
+            <label for="fOff">Descuento (opcional)</label>
+            <input id="fOff" type="text" placeholder="Ej: 42% OFF" />
+          </div>
+
+          <div class="form-group">
+            <label for="fShipping">Envío (opcional)</label>
+            <input id="fShipping" type="text" placeholder="Ej: Envío gratis FULL" />
+          </div>
+
+          <div class="form-group">
+            <label for="fCode">Código de búsqueda ML (opcional)</label>
+            <input id="fCode" type="text" placeholder="Ej: HCHLBB-UUUH" />
+          </div>
+
+          <div class="form-group full">
+            <label for="fUrl">Enlace de afiliado Mercado Libre (meli.la/...) *</label>
+            <input id="fUrl" type="url" required placeholder="https://meli.la/..." />
+          </div>
+
+          <div class="form-group">
+            <label for="fImageUrl">Imagen (nombre de archivo o URL)</label>
+            <input id="fImageUrl" type="text" placeholder="Ej: bordeadora.jpg o https://..." />
+          </div>
+
+          <div class="form-group">
+            <label for="fImageFile">O subir imagen desde tu PC / celular</label>
+            <input id="fImageFile" type="file" accept="image/*" />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn-admin" type="submit">Agregar al catálogo</button>
+          <span id="formStatus" style="font-size:0.88rem;font-weight:700;color:#2E9E5B;"></span>
+        </div>
+        <p class="hint">
+          Flujo recomendado: actualizá <strong>productos.json</strong> desde tu automatización o descargá el JSON acá y subilo a GitHub.
+        </p>
+      </form>
+    </section>
+
     <div class="controls">
       <div class="filters" id="filters">
         <button class="filter-btn active" data-nicho="Todos">Todos</button>
@@ -304,18 +536,11 @@
   </footer>
 
   <script>
-    const PRODUCTS = [
-      {
-        title: "Motoguadaña Pideweb BRD-52P 52cc 2.2 HP Plegable",
-        store: "Tienda oficial Pideweb",
-        nicho: "Agro",
-        price: "$156.719",
-        off: "43% OFF",
-        shipping: "Envío gratis",
-        code: "",
-        url: "https://meli.la/27pZVpe",
-        image: ""
-      },
+    const ADMIN_KEY = "pontale2026"; // Cambiá esta clave por una propia
+    const ADMIN_SESSION_KEY = "ml_admin_auth";
+    const DRAFT_STORAGE_KEY = "ml_catalogo_draft";
+
+    const DEFAULT_PRODUCTS = [
       {
         title: "Bordeadora Cortadora Césped Inalámbrica 21V + 2 Baterías",
         store: "Tienda oficial iamaca",
@@ -325,24 +550,97 @@
         shipping: "Envío gratis FULL",
         code: "HCHLBB-UUUH",
         url: "https://meli.la/2RpddgZ",
-        image: ""
+        image: "bordeadora.jpg"
+      },
+      {
+        title: "Motoguadaña Pideweb BRD-52P 52cc 2.2 HP Plegable",
+        store: "Tienda oficial Pideweb",
+        nicho: "Agro",
+        price: "$156.719",
+        off: "43% OFF",
+        shipping: "Envío gratis",
+        code: "",
+        url: "https://meli.la/27pZVpe",
+        image: "motoguadana.jpg"
       }
-      // Agregá acá nuevos productos de Belleza, Hogar, Agro o Jardinería
     ];
+
+    let PRODUCTS = [];
+    let uploadedImageData = "";
+    let activeNicho = "Todos";
+    let isAdmin = false;
 
     const catalogEl = document.getElementById("catalog");
     const searchEl = document.getElementById("search");
     const filtersEl = document.getElementById("filters");
-    let activeNicho = "Todos";
+    const adminPanel = document.getElementById("adminPanel");
+    const toggleAdminBtn = document.getElementById("toggleAdmin");
+    const exitAdminBtn = document.getElementById("exitAdminBtn");
+    const form = document.getElementById("productForm");
+    const formStatus = document.getElementById("formStatus");
+    const fileInput = document.getElementById("fImageFile");
+
+    function initAdminAccess() {
+      const params = new URLSearchParams(window.location.search);
+      const keyFromUrl = params.get("admin");
+
+      if (keyFromUrl === ADMIN_KEY) {
+        sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
+        params.delete("admin");
+        const cleanQuery = params.toString();
+        const cleanUrl = `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ""}${window.location.hash}`;
+        window.history.replaceState({}, "", cleanUrl);
+      }
+
+      isAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === "1";
+      document.body.classList.toggle("admin-mode", isAdmin);
+      if (isAdmin) {
+        adminPanel.classList.add("open");
+      } else {
+        adminPanel.classList.remove("open");
+        localStorage.removeItem(DRAFT_STORAGE_KEY);
+      }
+    }
+
+    async function fetchRemoteProducts() {
+      const res = await fetch(`./productos.json?v=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error("No se pudo cargar productos.json");
+      return await res.json();
+    }
+
+    async function loadProducts() {
+      if (isAdmin) {
+        const saved = localStorage.getItem(DRAFT_STORAGE_KEY);
+        if (saved) {
+          try {
+            PRODUCTS = JSON.parse(saved);
+            render();
+            return;
+          } catch {}
+        }
+      }
+
+      try {
+        PRODUCTS = await fetchRemoteProducts();
+      } catch {
+        PRODUCTS = [...DEFAULT_PRODUCTS];
+      }
+      render();
+    }
+
+    function saveDraft() {
+      if (!isAdmin) return;
+      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(PRODUCTS));
+    }
 
     function render() {
       const term = searchEl.value.trim().toLowerCase();
-      const filtered = PRODUCTS.filter((p) => {
+      const filtered = PRODUCTS.map((p, idx) => ({ ...p, _idx: idx })).filter((p) => {
         const matchNicho = activeNicho === "Todos" || p.nicho === activeNicho;
         const matchText =
           !term ||
           p.title.toLowerCase().includes(term) ||
-          p.store.toLowerCase().includes(term) ||
+          (p.store && p.store.toLowerCase().includes(term)) ||
           (p.code && p.code.toLowerCase().includes(term));
         return matchNicho && matchText;
       });
@@ -356,12 +654,13 @@
         .map((p) => `
           <article class="card">
             <div class="card-img-wrap">
-              ${p.image ? `<img src="${p.image}" alt="${p.title}" />` : `<span style="color:#133E7C;font-weight:800;padding:16px;text-align:center;">Subí aquí tu gráfica ${p.nicho}</span>`}
+              ${p.image ? `<img src="${p.image}" alt="${p.title}" />` : `<span style="color:#133E7C;font-weight:800;padding:16px;text-align:center;">Sin imagen</span>`}
               <span class="tag-nicho">${p.nicho}</span>
               ${p.off ? `<span class="tag-off">${p.off}</span>` : ""}
+              ${isAdmin ? `<button class="btn-delete-card" type="button" onclick="deleteProduct(${p._idx})">Eliminar</button>` : ""}
             </div>
             <div class="card-body">
-              <div class="store">${p.store}</div>
+              <div class="store">${p.store || "Mercado Libre"}</div>
               <h2 class="card-title">${p.title}</h2>
               <div class="price-row">
                 <span class="price">${p.price}</span>
@@ -391,6 +690,84 @@
       setTimeout(() => { btn.textContent = prev; }, 1400);
     }
 
+    function deleteProduct(index) {
+      if (!isAdmin) return;
+      PRODUCTS.splice(index, 1);
+      saveDraft();
+      render();
+    }
+
+    toggleAdminBtn.addEventListener("click", () => {
+      if (!isAdmin) return;
+      adminPanel.classList.toggle("open");
+    });
+
+    exitAdminBtn.addEventListener("click", async () => {
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      localStorage.removeItem(DRAFT_STORAGE_KEY);
+      isAdmin = false;
+      adminPanel.classList.remove("open");
+      document.body.classList.remove("admin-mode");
+      window.history.replaceState({}, "", window.location.pathname + window.location.hash);
+      await loadProducts();
+    });
+
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedImageData = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const nuevo = {
+        title: document.getElementById("fTitle").value.trim(),
+        store: document.getElementById("fStore").value.trim(),
+        nicho: document.getElementById("fNicho").value,
+        price: document.getElementById("fPrice").value.trim(),
+        off: document.getElementById("fOff").value.trim(),
+        shipping: document.getElementById("fShipping").value.trim(),
+        code: document.getElementById("fCode").value.trim(),
+        url: document.getElementById("fUrl").value.trim(),
+        image: uploadedImageData || document.getElementById("fImageUrl").value.trim()
+      };
+
+      PRODUCTS.unshift(nuevo);
+      saveDraft();
+      render();
+      form.reset();
+      uploadedImageData = "";
+      formStatus.textContent = "¡Producto agregado! Acordate de descargar productos.json para publicarlo.";
+      setTimeout(() => { formStatus.textContent = ""; }, 4000);
+    });
+
+    document.getElementById("downloadJsonBtn").addEventListener("click", () => {
+      if (!isAdmin) return;
+      const blob = new Blob([JSON.stringify(PRODUCTS, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "productos.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("resetLocalBtn").addEventListener("click", async () => {
+      if (!isAdmin) return;
+      localStorage.removeItem(DRAFT_STORAGE_KEY);
+      try {
+        PRODUCTS = await fetchRemoteProducts();
+      } catch {
+        PRODUCTS = [...DEFAULT_PRODUCTS];
+      }
+      render();
+    });
+
     filtersEl.addEventListener("click", (e) => {
       const btn = e.target.closest(".filter-btn");
       if (!btn) return;
@@ -401,7 +778,11 @@
     });
 
     searchEl.addEventListener("input", render);
-    render();
+
+    (async () => {
+      initAdminAccess();
+      await loadProducts();
+    })();
   </script>
 </body>
 </html>
