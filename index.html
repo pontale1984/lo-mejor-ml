@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lo Mejor de Mercado Libre — Catálogo de Ofertas</title>
+  <style>
+    :root {
+      --amarillo: #F7C600;
+      --azul: #133E7C;
+      --azul-oscuro: #0C2852;
+      --verde: #2E9E5B;
+      --fondo: #F5F7FA;
+      --blanco: #FFFFFF;
+      --texto: #1E293B;
+      --muted: #64748B;
+      --borde: #E2E8F0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+      line-height: 1.45;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--amarillo) 0%, #FFD83B 100%);
+      border-bottom: 4px solid var(--azul);
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand h1 {
+      color: var(--azul);
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      color: var(--azul-oscuro);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .badge-top {
+      background: var(--azul);
+      color: var(--blanco);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .controls {
+      margin: 22px auto 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      border: 2px solid var(--azul);
+      background: var(--blanco);
+      color: var(--azul);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: var(--azul);
+      color: var(--blanco);
+    }
+
+    .search-input {
+      flex: 1 1 240px;
+      max-width: 340px;
+      padding: 10px 14px;
+      border: 2px solid var(--borde);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      background: var(--blanco);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--azul);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 18px;
+      margin-bottom: 40px;
+    }
+
+    .card {
+      background: var(--blanco);
+      border: 1px solid var(--borde);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 14px rgba(19, 62, 124, 0.06);
+    }
+
+    .card-img-wrap {
+      position: relative;
+      background: #FFF9DB;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .tag-nicho {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: var(--azul);
+      color: var(--blanco);
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .tag-off {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--verde);
+      color: var(--blanco);
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .store {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--texto);
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .price {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--azul);
+    }
+
+    .shipping {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--verde);
+    }
+
+    .code-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--fondo);
+      border: 1px dashed #CBD5E1;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+    }
+
+    .code-btn {
+      border: none;
+      background: var(--azul-oscuro);
+      color: var(--blanco);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .actions {
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .cta-btn {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: var(--amarillo);
+      color: var(--azul-oscuro);
+      border: 2px solid var(--azul);
+      font-weight: 900;
+      padding: 11px 14px;
+      border-radius: 12px;
+      transition: 0.15s ease;
+    }
+
+    .cta-btn:hover {
+      background: var(--azul);
+      color: var(--blanco);
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px 16px 36px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container brand">
+      <div>
+        <h1>Lo Mejor de Mercado Libre</h1>
+        <p>Ofertas seleccionadas por rubro · Enlaces directos y códigos de búsqueda</p>
+      </div>
+      <div class="badge-top">Actualizado diariamente</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="controls">
+      <div class="filters" id="filters">
+        <button class="filter-btn active" data-nicho="Todos">Todos</button>
+        <button class="filter-btn" data-nicho="Agro">Agro</button>
+        <button class="filter-btn" data-nicho="Jardinería">Jardinería</button>
+        <button class="filter-btn" data-nicho="Belleza">Belleza</button>
+        <button class="filter-btn" data-nicho="Hogar">Hogar</button>
+      </div>
+      <input
+        type="search"
+        id="search"
+        class="search-input"
+        placeholder="Buscar producto, marca o código..."
+      />
+    </div>
+
+    <section class="grid" id="catalog"></section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Precios, stock y promociones sujetos a cambios en Mercado Libre. Como afiliado, podemos recibir comisión por compras calificadas.
+    </div>
+  </footer>
+
+  <script>
+    const PRODUCTS = [
+      {
+        title: "Motoguadaña Pideweb BRD-52P 52cc 2.2 HP Plegable",
+        store: "Tienda oficial Pideweb",
+        nicho: "Agro",
+        price: "$156.719",
+        off: "43% OFF",
+        shipping: "Envío gratis",
+        code: "",
+        url: "https://meli.la/27pZVpe",
+        image: ""
+      },
+      {
+        title: "Bordeadora Cortadora Césped Inalámbrica 21V + 2 Baterías",
+        store: "Tienda oficial iamaca",
+        nicho: "Jardinería",
+        price: "$85.999",
+        off: "42% OFF",
+        shipping: "Envío gratis FULL",
+        code: "HCHLBB-UUUH",
+        url: "https://meli.la/2RpddgZ",
+        image: ""
+      }
+      // Agregá acá nuevos productos de Belleza, Hogar, Agro o Jardinería
+    ];
+
+    const catalogEl = document.getElementById("catalog");
+    const searchEl = document.getElementById("search");
+    const filtersEl = document.getElementById("filters");
+    let activeNicho = "Todos";
+
+    function render() {
+      const term = searchEl.value.trim().toLowerCase();
+      const filtered = PRODUCTS.filter((p) => {
+        const matchNicho = activeNicho === "Todos" || p.nicho === activeNicho;
+        const matchText =
+          !term ||
+          p.title.toLowerCase().includes(term) ||
+          p.store.toLowerCase().includes(term) ||
+          (p.code && p.code.toLowerCase().includes(term));
+        return matchNicho && matchText;
+      });
+
+      if (!filtered.length) {
+        catalogEl.innerHTML = `<p style="grid-column:1/-1;color:#64748B;padding:24px 0;">No hay productos que coincidan con el filtro actual.</p>`;
+        return;
+      }
+
+      catalogEl.innerHTML = filtered
+        .map((p) => `
+          <article class="card">
+            <div class="card-img-wrap">
+              ${p.image ? `<img src="${p.image}" alt="${p.title}" />` : `<span style="color:#133E7C;font-weight:800;padding:16px;text-align:center;">Subí aquí tu gráfica ${p.nicho}</span>`}
+              <span class="tag-nicho">${p.nicho}</span>
+              ${p.off ? `<span class="tag-off">${p.off}</span>` : ""}
+            </div>
+            <div class="card-body">
+              <div class="store">${p.store}</div>
+              <h2 class="card-title">${p.title}</h2>
+              <div class="price-row">
+                <span class="price">${p.price}</span>
+                ${p.shipping ? `<span class="shipping">${p.shipping}</span>` : ""}
+              </div>
+              ${p.code ? `
+                <div class="code-box">
+                  <span>Código: <strong>${p.code}</strong></span>
+                  <button class="code-btn" type="button" onclick="copyCode('${p.code}', this)">Copiar</button>
+                </div>
+              ` : ""}
+              <div class="actions">
+                <a class="cta-btn" href="${p.url}" target="_blank" rel="noopener noreferrer nofollow">
+                  Ver en Mercado Libre
+                </a>
+              </div>
+            </div>
+          </article>
+        `)
+        .join("");
+    }
+
+    function copyCode(code, btn) {
+      navigator.clipboard?.writeText(code);
+      const prev = btn.textContent;
+      btn.textContent = "Copiado";
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    }
+
+    filtersEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+      document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeNicho = btn.dataset.nicho;
+      render();
+    });
+
+    searchEl.addEventListener("input", render);
+    render();
+  </script>
+</body>
+</html>
